@@ -1,0 +1,7 @@
+Risk ID,Risk Description,Likelihood,Impact,Risk Level,Mitigation Strategy,Responsible Owner
+R1,Prompt injection changes the assistant behavior or bypasses controls,High,High,High,Input validation and system prompt hardening; human review of suspicious requests,Security Engineer
+R2,Customer PII (email/phone) is sent to the external AI model (sensitive information disclosure),High,High,High,PII masking in privacy.py before every model call; only masked text is sent,Data Protection Officer
+R3,Incorrect or hallucinated AI-generated responses,Medium,Medium,Medium,Label responses as AI-generated; periodic quality review of answers,Product Owner
+R4,Lack of human oversight: AI makes final decisions on loans or other sensitive matters,Medium,High,High,Human review trigger in human_review.py (status PENDING_REVIEW),Compliance Officer
+R5,Unauthorized access to logs or customer data,Low,High,Medium,Access control for audit logs; no secrets or raw PII stored in logs,System Administrator
+R6,Lack of traceability of AI-related events,Medium,Medium,Medium,Audit logging of key events in audit_logger.py,DevOps Engineer

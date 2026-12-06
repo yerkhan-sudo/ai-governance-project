@@ -3,6 +3,8 @@ import os
 from flask import Flask, jsonify, render_template, request
 from openai import OpenAI
 
+from app.service import handle_message  # governance layer (PII, human review, audit log)
+
 app = Flask(__name__)
 
 client = OpenAI()
@@ -28,11 +30,14 @@ def home():
 
 @app.route("/get_response", methods=["POST"])
 def get_response():
-    data = request.json
-    user_input = data.get("user_input")
-    bot_response = ai_bot_response(user_input)
-    return jsonify({"response": bot_response})
+    data = request.json or {}
+    user_input = (data.get("user_input") or "").strip()
+    if not user_input:
+        return jsonify({"response": "Please enter a message.", "status": "EMPTY"}), 400
+    # Governance: mask PII -> human review check -> AI -> audit log
+    result = handle_message(user_input, generate=ai_bot_response)
+    return jsonify({"response": result["reply"], "status": result["status"]})
 
 
 if __name__ == "__main__":
-    app.run(debug=True, port=os.getenv("HTTP_PORT", 5000))
+    app.run(debug=True, port=int(os.getenv("HTTP_PORT", 5000)))
